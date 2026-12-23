@@ -39,7 +39,7 @@ export default function Home() {
                       Get Started
                     </Button>
                   </Link>
-                  <Link href="/features">
+                  <Link href="#features">
                     <Button size="lg" variant="outline" className="w-full min-[400px]:w-auto">
                       Learn More
                     </Button>
@@ -81,7 +81,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/50">
+        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-muted/50">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center">
               <div className="space-y-2">
@@ -124,8 +124,8 @@ export default function Home() {
                     <path d="m9 16 2 2 4-4" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold">Due Dates & Reminders</h3>
-                <p className="text-center text-muted-foreground">Set due dates and get reminders for important tasks</p>
+                <h3 className="text-xl font-bold">Due Dates & Priorities</h3>
+                <p className="text-center text-muted-foreground">Set a due date and a priority for each task</p>
               </div>
               <div className="flex flex-col items-center space-y-2 rounded-lg border bg-background p-6 shadow-sm">
                 <div className="rounded-full bg-primary/10 p-3">
@@ -145,8 +145,8 @@ export default function Home() {
                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold">Notes & Attachments</h3>
-                <p className="text-center text-muted-foreground">Add detailed notes and attach files to your tasks</p>
+                <h3 className="text-xl font-bold">Task Descriptions</h3>
+                <p className="text-center text-muted-foreground">Add a detailed description to your tasks</p>
               </div>
             </div>
           </div>
@@ -157,14 +157,6 @@ export default function Home() {
           <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
             © 2024 TaskMaster. All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
-            <Link href="/terms" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-              Terms
-            </Link>
-            <Link href="/privacy" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-              Privacy
-            </Link>
-          </div>
         </div>
       </footer>
     </div>

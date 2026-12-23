@@ -16,7 +16,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -91,16 +90,19 @@ type Task = {
   category: string
 }
 
+const emptyTask: Omit<Task, "id"> = {
+  title: "",
+  description: "",
+  dueDate: "",
+  priority: "medium",
+  status: "incomplete",
+  category: "work",
+}
+
 export default function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>(initialTasks)
-  const [newTask, setNewTask] = useState<Omit<Task, "id">>({
-    title: "",
-    description: "",
-    dueDate: "",
-    priority: "medium",
-    status: "incomplete",
-    category: "work",
-  })
+  const [formTask, setFormTask] = useState<Omit<Task, "id">>(emptyTask)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [activeTab, setActiveTab] = useState("all")
@@ -122,36 +124,40 @@ export default function Dashboard() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
-    setNewTask((prev) => ({
+    setFormTask((prev) => ({
       ...prev,
       [name]: value,
     }))
   }
 
   const handleSelectChange = (name: string, value: string) => {
-    setNewTask((prev) => ({
+    setFormTask((prev) => ({
       ...prev,
       [name]: value,
     }))
   }
 
-  const handleAddTask = () => {
-    if (!newTask.title) return
+  const openAddDialog = () => {
+    setEditingId(null)
+    setFormTask(emptyTask)
+    setIsDialogOpen(true)
+  }
 
-    const task: Task = {
-      id: Date.now().toString(),
-      ...newTask,
+  const openEditDialog = (task: Task) => {
+    const { id, ...values } = task
+    setEditingId(id)
+    setFormTask(values)
+    setIsDialogOpen(true)
+  }
+
+  const handleSaveTask = () => {
+    if (!formTask.title.trim()) return
+
+    if (editingId) {
+      setTasks((prev) => prev.map((task) => (task.id === editingId ? { ...task, ...formTask } : task)))
+    } else {
+      setTasks((prev) => [{ id: Date.now().toString(), ...formTask }, ...prev])
     }
-
-    setTasks((prev) => [task, ...prev])
-    setNewTask({
-      title: "",
-      description: "",
-      dueDate: "",
-      priority: "medium",
-      status: "incomplete",
-      category: "work",
-    })
     setIsDialogOpen(false)
   }
 
@@ -238,16 +244,16 @@ export default function Dashboard() {
               />
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add Task
-                </Button>
-              </DialogTrigger>
+              <Button onClick={openAddDialog}>
+                <Plus className="mr-2 h-4 w-4" />
+                Add Task
+              </Button>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Add New Task</DialogTitle>
-                  <DialogDescription>Create a new task with details and due date.</DialogDescription>
+                  <DialogTitle>{editingId ? "Edit Task" : "Add New Task"}</DialogTitle>
+                  <DialogDescription>
+                    {editingId ? "Update the task details." : "Create a new task with details and due date."}
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="space-y-2">
@@ -256,7 +262,7 @@ export default function Dashboard() {
                       id="title"
                       name="title"
                       placeholder="Task title"
-                      value={newTask.title}
+                      value={formTask.title}
                       onChange={handleInputChange}
                     />
                   </div>
@@ -266,7 +272,7 @@ export default function Dashboard() {
                       id="description"
                       name="description"
                       placeholder="Task description"
-                      value={newTask.description}
+                      value={formTask.description}
                       onChange={handleInputChange}
                     />
                   </div>
@@ -277,13 +283,13 @@ export default function Dashboard() {
                         id="dueDate"
                         name="dueDate"
                         type="date"
-                        value={newTask.dueDate}
+                        value={formTask.dueDate}
                         onChange={handleInputChange}
                       />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="priority">Priority</Label>
-                      <Select value={newTask.priority} onValueChange={(value) => handleSelectChange("priority", value)}>
+                      <Select value={formTask.priority} onValueChange={(value) => handleSelectChange("priority", value)}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select priority" />
                         </SelectTrigger>
@@ -298,7 +304,7 @@ export default function Dashboard() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="category">Category</Label>
-                      <Select value={newTask.category} onValueChange={(value) => handleSelectChange("category", value)}>
+                      <Select value={formTask.category} onValueChange={(value) => handleSelectChange("category", value)}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select category" />
                         </SelectTrigger>
@@ -310,7 +316,7 @@ export default function Dashboard() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="status">Status</Label>
-                      <Select value={newTask.status} onValueChange={(value) => handleSelectChange("status", value)}>
+                      <Select value={formTask.status} onValueChange={(value) => handleSelectChange("status", value)}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select status" />
                         </SelectTrigger>
@@ -326,7 +332,7 @@ export default function Dashboard() {
                   <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Cancel
                   </Button>
-                  <Button onClick={handleAddTask}>Add Task</Button>
+                  <Button onClick={handleSaveTask}>{editingId ? "Save Changes" : "Add Task"}</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -353,7 +359,7 @@ export default function Dashboard() {
                       ? "No tasks match your search criteria."
                       : "You don't have any tasks yet. Create one to get started."}
                   </p>
-                  <Button className="mt-4" onClick={() => setIsDialogOpen(true)}>
+                  <Button className="mt-4" onClick={openAddDialog}>
                     <Plus className="mr-2 h-4 w-4" />
                     Add Task
                   </Button>
@@ -390,7 +396,7 @@ export default function Dashboard() {
                             <DropdownMenuItem onClick={() => handleToggleStatus(task.id)}>
                               {task.status === "complete" ? "Mark as incomplete" : "Mark as complete"}
                             </DropdownMenuItem>
-                            <DropdownMenuItem>Edit task</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openEditDialog(task)}>Edit task</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive"
@@ -406,7 +412,7 @@ export default function Dashboard() {
                       <div className="flex flex-wrap items-center gap-2 text-sm">
                         <div className="flex items-center gap-1 text-muted-foreground">
                           <Calendar className="h-4 w-4" />
-                          <span>Due: {new Date(task.dueDate).toLocaleDateString()}</span>
+                          <span>{task.dueDate ? `Due: ${new Date(task.dueDate).toLocaleDateString()}` : "No due date"}</span>
                         </div>
                         <Badge variant="outline" className={getPriorityColor(task.priority)}>
                           {task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}

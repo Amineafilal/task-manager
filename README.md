@@ -4,7 +4,7 @@ A task management app with a landing page, sign-in screens and a task dashboard.
 
 ## Features
 
-- **Task dashboard:** create tasks, mark them complete or incomplete, and delete them
+- **Task dashboard:** create and edit tasks, mark them complete or incomplete, and delete them
 - **Task details:** title, description, due date, priority, category and status
 - **Search and filter:** by title or description, and by status or category (work, personal)
 - **REST API routes:** list, create, read, update and delete tasks, plus login and registration, using mock data
@@ -42,14 +42,13 @@ Then open http://localhost:3000. The dashboard is at http://localhost:3000/dashb
 
 - The dashboard keeps tasks in memory and does not call the API yet, so changes are lost on reload.
 - The sign-in form is simulated: it does not check credentials, and the dashboard is not protected.
-- Editing a task and the profile, settings and notification controls are not implemented.
+- The profile, settings, logout and notification controls are not implemented.
 - There are no automated tests.
 
 ## Possible next steps
 
 - Connect the dashboard to the API and store tasks in a database
 - Add real authentication with hashed passwords and sessions
-- Finish task editing
 
 ## License
 
